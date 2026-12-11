@@ -1,19 +1,7 @@
-#include <iostream>
-#include <vector>
-#include <string>
-#include <random>
-#include <unordered_map>
-#include <unordered_set>
-#include<fstream>
+#include "ColorBlindness.h"
 using namespace std;
 
-
-// Functions that reference each other
-void DISPLAY_PALETTE(vector <string>&);
-void ADD_COLOR(vector <string>&);
-
-
-// Structure to hold a reference color, its RGB565 component values, and hexcode
+//Structs
 struct ColorRef
 {
   string name;
@@ -23,7 +11,7 @@ struct ColorRef
   string hexcode;
 };
 
-// Constant vector that holds all my colors
+//Constant vector that holds all my colors
 const vector <ColorRef> PALETTE =
 {
   {"Black",            0,  0, 0, "#000000"},
@@ -51,39 +39,43 @@ const vector <ColorRef> PALETTE =
   {"Magenta",         31, 0, 31, "#ff00ff"},
   {"Pink",            31, 32, 20, "#ff82a5"},
   {"Light Pink",     31, 45, 25, "#ffb8cc"},
-  {"White",           31, 63, 31, "#ffffff"}
-    
+  {"White",           31, 63, 31, "#ffffff"}    
 };
 
+//Color map
 const unordered_map<string, unordered_set<string>> FORBIDDEN_COLORS = 
 {
-  {"Black", {"Purple", "Dark Gray", "Brown", "Muted Purple", "Midnight Green", "Red", "Dark Blue"}},
-  {"White", {"Bright Yellow", "Cyan", "Magenta", "Yellow", " Pink", "Light Pink"}},
-  {"Red", {"Green", "Orange", "Dull Orange", "Brown", "Yellow", "Persian Green", "Bright Green", "Midnight Green", "Bright Orange", "Black"}},
-  {"Green", {"Orange", "Dull Orange", "Brown", "Yellow", "Persian Green", "Red", "Bright Green", "Bright Orange", "Light Blue", "Dark Blue", "Blue"}},
-  {"Blue", {"Muted Purple", "Dark Blue", "Green", "Light Blue", "Midnight Green", "Persian Green", "Magenta", "Purple"}},
-  {"Bright Yellow", {"Bright Green", "Orange", "Bright Orange", "White", "Yellow"}},
-  {"Cyan", {"White", "Light Blue", "Bright Green"}},
-  {"Magenta", {"White", "Orange", "Pink", "Dull Orange", "Light Pink", "Bright Orange", "Blue", "Purple", "Dark Blue", "Light Blue"}},
-  {"Orange", {"Red", "Green", "Yellow", "Persian Green", "Bright Green", "Bright Orange", "Magenta", "Light Pink"}},
-  {"Gray", {"Persian Green", "Muted Purple", "Midnight Green", "Pink"}},
-  {"Light Gray", {"Pink", "Light Pink", "Persian Green"}},
-  {"Dark Gray", {"Black", "Midnight Green", "Persian Green", "Dark Blue"}},
-  {"Purple", {"Black", "Dark Blue", "Blue", "Magenta", "Muted Purple", "Brown"}},
-  {"Brown", {"Black", "Red", "Green", "Midnight Green", "Yellow", "Dull Orange", "Purple"}},
-  {"Pink", {"Sea Foam Green", "Persian Green", "Light Gray", "White", "Light Pink", "Gray", "Bright Orange", "Magenta", "Yellow", "Dull Orange"}},
-  {"Light Blue", {"Persian Green", "Green", "Sea Foam Green", "Bright Green", "Cyan", "Blue", "Magenta"}},
-  {"Muted Purple", {"Black", "Purple", "Gray", "Dark Blue", "Blue", "Midnight Green"}},
-  {"Midnight Green", {"Dark Gray", "Brown", "Gray", "Red", "Dark Blue", "Black", "Blue"}},
-  {"Sea Foam Green", {"Persian Green", "Light Pink", "Pink"}},
-  {"Yellow", {"White", "Orange", "Brown", "Dull Orange", "Green", "Red", "Light Pink", "Pink"}},
-  {"Dull Orange", {"Yellow", "Magenta", "Red", "Bright Orange", "Light Pink", "Pink", "Brown", "Purple", "Orange", "Green", "Persian Green"}},
-  {"Persian Green", {"Dull Orange", "Sea Foam Green", "Pink", "Green", "Bright Orange", "Gray", "Light Gray", "Dark Gray", "Red", "Orange", "Bright Green", "Blue", "Light Blue"}},
-  {"Dark Blue", {"Purple", "Muted Purple", "Midnight Green", "Blue", "Green", "Black", "Dark Gray"}},
-  {"Bright Green", {"Bright Yellow", "Bright Orange", "Orange", "Green", "Red", "Persian Green", "Cyan", "Light Blue"}},
-  {"Bright Orange", {"Bright Green", "Persian Green", "Orange", "Green", "Dull Orange", "Pink", "Light Pink", "Magenta", "Red"}},
-  {"Light Pink", {"White", "Bright Orange", "Dull Orange", "Yellow", "Pink", "Orange", "Magenta", "Bright Yellow", "Sea Foam Green", "Light Gray"}}
+  {"Black", {"Dark Gray", "Brown", "Muted Purple", "Midnight Green", "Red"}},
+  {"White", {"Bright Yellow", "Cyan"}},
+  {"Red", {"Green", "Dull Orange", "Brown", "Midnight Green", "Black"}},
+  {"Green", {"Orange", "Dull Orange", "Persian Green", "Red", "Bright Orange", "Light Blue", "Blue"}},
+  {"Blue", {"Dark Blue", "Green", "Midnight Green", "Magenta", "Purple"}},
+  {"Bright Yellow", {"Bright Green", "White"}},
+  {"Cyan", {"White", "Bright Green"}},
+  {"Magenta", {"Light Pink", "Pink", "Dull Orange", "Orange", "Bright Orange", "Blue", "Light Blue"}},
+  {"Orange", {"Green", "Yellow", "Bright Green", "Bright Orange", "Light Pink"}},
+  {"Gray", {"Muted Purple", "Midnight Green", "Pink", "Persian Green"}},
+  {"Light Gray", {"Pink", "Light Pink"}},
+  {"Dark Gray", {"Black", "Midnight Green", "Dark Blue"}},
+  {"Purple", {"Dark Blue", "Blue", "Muted Purple", "Brown"}},
+  {"Brown", {"Black", "Red", "Midnight Green", "Dull Orange", "Purple"}},
+  {"Pink", {"Persian Green", "Sea Foam Green", "Light Gray", "Gray", "Light Pink", "Magenta", "Bright Orange", "Orange", "Dull Orange"}},
+  {"Light Blue", {"Persian Green", "Green", "Magenta"}},
+  {"Muted Purple", {"Black", "Purple", "Gray", "Dark Blue", "Midnight Green"}},
+  {"Midnight Green", {"Dark Gray", "Brown", "Gray", "Red", "Dark Blue", "Black", "Blue", "Muted Purple"}},
+  {"Sea Foam Green", {"Light Pink", "Pink"}},
+  {"Yellow", {"Orange", "Bright Green", "Light Pink", "Bright Orange"}},
+  {"Dull Orange", {"Magenta", "Red", "Pink", "Brown", "Orange", "Bright Orange", "Green", "Midnight Green"}},
+  {"Persian Green", {"Pink", "Green", "Gray", "Light Blue"}},
+  {"Dark Blue", {"Purple", "Muted Purple", "Midnight Green", "Blue", "Dark Gray"}},
+  {"Bright Green", {"Yellow", "Bright Yellow", "Bright Orange", "Orange", "Cyan"}},
+  {"Bright Orange", {"Bright Green", "Green", "Orange", "Dull Orange", "Pink", "Light Pink", "Magenta"}},
+  {"Light Pink", {"Bright Orange", "Orange", "Dull Orange", "Yellow", "Pink", "Magenta", "Sea Foam Green", "Light Gray"}}
 };
+
+// Functions that reference each other
+void DISPLAY_PALETTE(vector <string>&);
+void ADD_COLOR(vector <string>&);
 
 // Basic information about RGB565 for new users
 void RGB565_INFO()
@@ -217,7 +209,7 @@ void MENU()
   cout << "||3. RATE MY PALETTE||\n";
   cout << "||4. RANDOM COLOR GENERATOR||\n"
           "||5. COLOR LIBRARY||\n";
-  cout << "||6. COLORBLINDNESS LIBRARY||\n"
+  cout << "||6. COLOR BLINDNESS LIBRARY||\n"
           "||7. SAVE CURRENT PALETTE||\n"
           "||8. LOAD COLOR PALETTE||\n";
   cout << "||9. QUIT||\n\n";
@@ -230,7 +222,7 @@ void DISPLAY_PALETTE(vector<string>& user_palette)
   {
     int i = 1;
     int user;
-    int index;
+    size_t index;
     string exit;
     cout << "||CURRENT PALETTE||\n\n";
 
@@ -397,6 +389,7 @@ void EVALUATE(const vector<string>& user_palette)
 {
   bool error = false;
   int num = 1;
+  ColorBlindness blindnessEval;
   if(user_palette.size() > 1)
   {
     cout << "||YOUR PALETTE||\n\n";
@@ -420,14 +413,17 @@ void EVALUATE(const vector<string>& user_palette)
         if (forbidden_set.count(user_palette[j]))
         {
           error = true;
-          cout << "||Conflict found: " << user_palette[i] << " and " << user_palette[j] << " are hard for people with colorblindness to distingish.||\n";
+          blindnessEval.updateColor(user_palette[i], user_palette[j]);
+          blindnessEval.getBlindnessType();
+          cout << "||Conflict found: " << user_palette[i] << " and " << user_palette[j] << " are hard for people with " << blindnessEval.getBlindnessType() << " to distingish.||\n";
+          blindnessEval.reset();
         }
       }
     }
 
     if(error == false)
     {
-        cout << "||Congratulations your palette of colors is colorblindness friendly. People with Deuteranopis, Trotanopia, and Protanopia would be able to distinguish your colors.||\n";
+        cout << "||Congratulations your palette of colors is color blindness friendly. People with Deuteranopis, Trotanopia, and Protanopia would be able to distinguish your colors.||\n";
     }
 
   }
@@ -510,7 +506,7 @@ void COLOR_2(const vector<ColorRef>& PALETTE)
   }while(user != "n" && user != "N");
 }
 
-//6. Colorblindness Library
+//6. Color blindness Library
 void PROTANOPIA()
 {
   cout << "[1. WHAT IS IT?]\n";
@@ -661,7 +657,8 @@ void SAVE(vector<string>& user_palette)
     }
     cout << "\n";
     cout << "||What would you like to name the file you are saving to?||\n";
-    cin >> file_name;
+    cin.ignore();
+    getline(cin, file_name);
 
     saveFS.clear();
     saveFS.open(file_name);

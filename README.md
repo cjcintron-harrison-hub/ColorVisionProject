@@ -1,10 +1,14 @@
 # Color Blindness Color Combination Finder
 
 ## Description
+**version 3.0**
+- Updated the FORBIDDEN_COLORS set to be more accurate in what colors actually conflict with each other, as the original set made certain colors conflict when, in reality, they remained distinct enough to be distinguished.
+- Added a custom header that contains a class and maps that contain a specific set of colors for each type of color blindness so that when a pair of colors conflict, you will know not only what colors are conflicting but what types of color blindness it would end up affecting.
+- Fixed a bug in the file Save section that only saved the first word the user inputs as the file name instead of the entire name. Files should now be able to be saved even if they contain more than one word, like "My Palette" or "Successful Color Palette," for example.
 
 **version 2.0**
 
-My program has been updated to use RGB565 values to help users create or load a color palette of up to a max of five colors and then have it evaluated to see if any colors conflict with each other and determine if it's colorblind friendly.
+- My program has been updated to use RGB565 values to help users create or load a color palette of up to a max of five colors and then have it evaluated to see if any colors conflict with each other and determine if it's colorblind friendly.
 
 ## Developer
 
